@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Examen Final: Seminario de Aduanas</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --secondary: #0284c7;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #0f172a;
+            --correct: #16a34a;
+            --incorrect: #dc2626;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            background: var(--primary);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+
+        /* Marcador Flotante */
+        .scoreboard {
+            position: sticky;
+            top: 10px;
+            z-index: 100;
+            background: var(--card);
+            border: 2px solid var(--secondary);
+            padding: 15px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+        }
+
+        .score-box {
+            text-align: center;
+        }
+
+        .score-box .label {
+            font-size: 0.85rem;
+            color: #64748b;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+
+        .score-box .value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        /* Tarjetas de Preguntas */
+        .question-card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            transition: border 0.3s ease;
+        }
+
+        .question-card.answered {
+            border-left: 6px solid var(--secondary);
+        }
+
+        .question-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+        }
+
+        .options-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .option-label:hover {
+            background-color: #f1f5f9;
+        }
+
+        .option-label input {
+            margin-right: 12px;
+            width: 18px;
+            height: 18px;
+        }
+
+        /* Estilos de Respuesta */
+        .option-label.correct-selected {
+            background-color: #dcfce7;
+            border-color: var(--correct);
+            color: #14532d;
+            font-weight: bold;
+        }
+
+        .option-label.incorrect-selected {
+            background-color: #fee2e2;
+            border-color: var(--incorrect);
+            color: #7f1d1d;
+        }
+
+        /* Formulario Final */
+        .final-section {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        .submit-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.3s;
+        }
+
+        .submit-btn:hover {
+            background-color: var(--secondary);
+        }
+
+        .submit-btn:disabled {
+            background-color: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        #status-message {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 6px;
+            display: none;
+            text-align: center;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Seminario de Aduanas</h1>
+        <p>Examen Interactivo - Licenciatura en Aduanas y Logística</p>
+    </header>
+
+    <!-- Marcador en Tiempo Real -->
+    <div class="scoreboard">
+        <div class="score-box">
+            <div class="label">Progreso</div>
+            <div class="value"><span id="answered-count">0</span> / 20</div>
+        </div>
+        <div class="score-box">
+            <div class="label">Aciertos</div>
+            <div class="value" id="correct-count">0</div>
+        </div>
+        <div class="score-box">
+            <div class="label">Calificación Actual</div>
+            <div class="value"><span id="current-score">0.0</span> / 10</div>
+        </div>
+    </div>
+
+    <!-- Cuestionario -->
+    <form id="quiz-form">
+        <div id="questions-container"></div>
+
+        <!-- Formulario Final de Envío -->
+        <div class="final-section">
+            <h2>Finalizar y Enviar Resultados</h2>
+            <p>Ingresa tus datos para registrar tus resultados en el sistema.</p>
+            
+            <div class="form-group">
+                <label for="student-name">Nombre Completo del Alumno:</label>
+                <input type="text" id="student-name" required placeholder="Ej. Juan Pérez">
+            </div>
+
+            <div class="form-group">
+                <label for="student-email">Tu Correo Electrónico:</label>
+                <input type="email" id="student-email" required placeholder="alumno@ejemplo.com">
+            </div>
+
+            <div class="form-group">
+                <label for="student-group">Grupo / Cuatrimestre:</label>
+                <input type="text" id="student-group" required value="9° Cuatrimestre" placeholder="Ej. 9°A">
+            </div>
+
+            <button type="button" class="submit-btn" id="send-btn" onclick="sendToGoogleScript()">Enviar Resultados</button>
+            <div id="status-message"></div>
+        </div>
+    </form>
+</div>
+
+<script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwbC726D-tafDdkKuk0dRyfmGVNenlPtaSBtZAPk5UxCi79zgT1peYJLMbHAmiUUpee/exec";
+
+    const questions = [
+        { q: "1. ¿Qué órgano desconcentrado fue creado para separar la función aduanera de la fiscal en México?", options: ["Servicio de Administración Tributaria (SAT)", "Agencia Nacional de Aduanas de México (ANAM)", "Secretaría de Economía (SE)"], correct: 1 },
+        { q: "2. ¿Qué artículo constitucional faculta al Ejecutivo Federal para regular el comercio exterior?", options: ["Artículo 73", "Artículo 89", "Artículo 131"], correct: 2 },
+        { q: "3. En el Sistema Armonizado, los primeros 6 dígitos corresponden a:", options: ["La Partida", "La Subpartida", "La Fracción Arancelaria"], correct: 1 },
+        { q: "4. Regla General de Interpretación que establece que los títulos de Secciones o Capítulos solo tienen un valor indicativo:", options: ["Regla 1", "Regla 2a", "Regla 3b"], correct: 0 },
+        { q: "5. ¿Qué tipo de NOM exige regular la información comercial de productos como la NOM-050-SCFI?", options: ["NOM de Seguridad", "NOM de Información Comercial", "NOM Sanitaria"], correct: 1 },
+        { q: "6. Documento que autoriza legalmente al agente aduanal para actuar a nombre del importador:", options: ["Pedimento", "Bill of Lading", "Encargo Conferido"], correct: 2 },
+        { q: "7. ¿Cuál es el documento comercial emitido por el vendedor que detalla las mercancías y precios?", options: ["Factura Comercial", "Lista de Empaque", "Certificado de Origen"], correct: 0 },
+        { q: "8. Título de propiedad de la mercancía aplicable específicamente al transporte marítimo:", options: ["Air Waybill (AWB)", "Bill of Lading (B/L)", "Carta Cobre"], correct: 1 },
+        { q: "9. Documento oficial que formaliza la presentación de las mercancías ante la aduana y determina las contribuciones:", options: ["Pedimento Aduanal", "COVE", "Manifestación de Valor"], correct: 0 },
+        { q: "10. ¿Cuál es el gravamen sobre la importación de mercancías en territorio nacional?", options: ["IVA", "DTA", "IGI (Impuesto General de Importación)"], correct: 2 },
+        { q: "11. El Derecho de Trámite Aduanero (DTA) es considerado como:", options: ["Un impuesto directo a la utilidad", "Una contribución por el uso de instalaciones y servicios aduaneros", "Una multa administrativa"], correct: 1 },
+        { q: "12. Base sobre la cual se calcula el IVA en una importación definitiva:", options: ["Únicamente el Valor comercial de la mercancía", "Valor en Aduana + IGI + DTA (y demás contribuciones aplicables)", "Valor en Aduana menos fletes y seguros"], correct: 1 },
+        { q: "13. Procedimiento administrativo sancionador que inicia con el embargo precautorio de mercancías:", options: ["PAMA (Procedimiento Administrativo en Materia Aduanera)", "PAE (Procedimiento Administrativo de Ejecución)", "Auditoría SAT"], correct: 0 },
+        { q: "14. Régimen aduanero que permite ingresar mercancías por tiempo limitado con un fin específico:", options: ["Definitivo de Importación", "Temporal", "Depósito Fiscal"], correct: 1 },
+        { q: "15. Régimen que permite el almacenamiento de mercancías en almacenes generales de depósito autorizados:", options: ["Tránsito de mercancías", "Depósito Fiscal", "Recinto Fiscalizado Estratégico"], correct: 1 },
+        { q: "16. Sistema electrónico en México para realizar los trámites de comercio exterior en un solo punto:", options: ["VUCEM (Ventanilla Única de Comercio Exterior Mexicano)", "SOIA", "SAAI M3"], correct: 0 },
+        { q: "17. Las Regulaciones y Restricciones No Arancelarias (RRNA) abarcan principalmente:", options: ["Patios de maniobra y fletes", "Permisos previos, cupos, cuotas compensatorias y NOMs", "Tipo de cambio de divisa"], correct: 1 },
+        { q: "18. Término de comercio internacional (INCOTERM) donde el vendedor entrega la mercancía a bordo del buque en el puerto de embarque:", options: ["EXW", "FOB", "DDP"], correct: 1 },
+        { q: "19. Incoterm que representa la máxima obligación para el vendedor (entrega en destino con impuestos pagados):", options: ["FCA", "CIF", "DDP"], correct: 2 },
+        { q: "20. La declaración de valor en aduana debe incluir principalmente el precio pagado más los conceptos:", options: ["Incrementables (fletes, seguros, embalajes, etc.)", "Decrementables obligatorios", "Descuentos por pronto pago"], correct: 0 }
+    ];
+
+    let userAnswers = new Array(questions.length).fill(null);
+
+    function renderQuiz() {
+        const container = document.getElementById('questions-container');
+        
+        questions.forEach((q, qIndex) => {
+            const qCard = document.createElement('div');
+            qCard.className = 'question-card';
+            qCard.id = `q-card-${qIndex}`;
+
+            let optionsHTML = '';
+            q.options.forEach((opt, optIndex) => {
+                optionsHTML += `
+                    <label class="option-label" id="label-${qIndex}-${optIndex}">
+                        <input type="radio" name="question-${qIndex}" value="${optIndex}" onchange="selectOption(${qIndex}, ${optIndex})">
+                        ${opt}
+                    </label>
+                `;
+            });
+
+            qCard.innerHTML = `
+                <div class="question-title">${q.q}</div>
+                <div class="options-group">
+                    ${optionsHTML}
+                </div>
+            `;
+            container.appendChild(qCard);
+        });
+    }
+
+    function selectOption(qIndex, optIndex) {
+        userAnswers[qIndex] = optIndex;
+
+        const qCard = document.getElementById(`q-card-${qIndex}`);
+        qCard.classList.add('answered');
+
+        const isCorrect = optIndex === questions[qIndex].correct;
+        
+        questions[qIndex].options.forEach((_, i) => {
+            const label = document.getElementById(`label-${qIndex}-${i}`);
+            label.className = 'option-label';
+            
+            if (i === optIndex) {
+                label.classList.add(isCorrect ? 'correct-selected' : 'incorrect-selected');
+            }
+        });
+
+        const inputs = qCard.querySelectorAll('input[type="radio"]');
+        inputs.forEach(input => input.disabled = true);
+
+        calculateScore();
+    }
+
+    function calculateScore() {
+        let correctCount = 0;
+        let answeredCount = 0;
+
+        userAnswers.forEach((ans, index) => {
+            if (ans !== null) {
+                answeredCount++;
+                if (ans === questions[index].correct) {
+                    correctCount++;
+                }
+            }
+        });
+
+        const score = (correctCount / questions.length) * 10;
+
+        document.getElementById('answered-count').innerText = answeredCount;
+        document.getElementById('correct-count').innerText = correctCount;
+        document.getElementById('current-score').innerText = score.toFixed(1);
+    }
+
+    function sendToGoogleScript() {
+        const name = document.getElementById('student-name').value.trim();
+        const email = document.getElementById('student-email').value.trim();
+        const group = document.getElementById('student-group').value.trim();
+        const answeredCount = userAnswers.filter(a => a !== null).length;
+        const btn = document.getElementById('send-btn');
+        const statusMsg = document.getElementById('status-message');
+
+        if (answeredCount < questions.length) {
+            alert(`Aún te faltan preguntas por responder (${answeredCount}/20). Por favor completa todo el examen.`);
+            return;
+        }
+
+        if (!name || !email || !group) {
+            alert("Por favor completa todos los campos del formulario.");
+            return;
+        }
+
+        const correctCount = document.getElementById('correct-count').innerText;
+        const score = document.getElementById('current-score').innerText;
+
+        btn.disabled = true;
+        btn.innerText = "Enviando resultados...";
+        statusMsg.style.display = "block";
+        statusMsg.style.backgroundColor = "#e2e8f0";
+        statusMsg.style.color = "#1e293b";
+        statusMsg.innerText = "Enviando información al servidor...";
+
+        // Construir el reporte detallado
+        let desloseDetalles = `Aciertos totales: ${correctCount} de 20 preguntas.\n` +
+            `Porcentaje obtenido: ${(correctCount / questions.length) * 100}%\n\n` +
+            `Resumen de Respuestas:\n`;
+
+        questions.forEach((q, idx) => {
+            const selected = userAnswers[idx];
+            const isCorrect = selected === q.correct;
+            desloseDetalles += `P${idx + 1}: ${isCorrect ? 'CORRECTO' : 'INCORRECTO'} (Respuesta dada: "${q.options[selected]}")\n`;
+        });
+
+        // Objeto adaptado exactamente a las variables de tu Google Apps Script
+        const payload = {
+            nombre_alumno: name,
+            correo_alumno: email,
+            grupo: group,
+            materia: "Seminario de Aduanas",
+            calificacion: score,
+            reporte_detallado: desloseDetalles
+        };
+
+        fetch(SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(payload)
+        })
+        .then(() => {
+            statusMsg.style.backgroundColor = "#dcfce7";
+            statusMsg.style.color = "#166534";
+            statusMsg.innerText = "¡Examen enviado con éxito!";
+            btn.innerText = "Enviado correctamente";
+        })
+        .catch(error => {
+            console.error("Error al enviar:", error);
+            statusMsg.style.backgroundColor = "#fee2e2";
+            statusMsg.style.color = "#991b1b";
+            statusMsg.innerText = "Ocurrió un error al enviar. Intenta nuevamente.";
+            btn.disabled = false;
+            btn.innerText = "Reintentar Envío";
+        });
+    }
+
+    window.onload = renderQuiz;
+</script>
+
+</body>
+</html>
